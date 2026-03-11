@@ -64,7 +64,7 @@ This project builds a video diffusion training framework based on **Stable Video
 ### 1. Clone the Repository
 
 ```bash
-git clone git@github.com:CallieLiu66/Video-Diffusion-Model-Track4Gen.git
+git clone <>
 ```
 
 ### 2. Create Conda Environment
