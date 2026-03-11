@@ -1,0 +1,81 @@
+# Model settings
+model_name: "stable-video-diffusion" # Base model name
+num_inference_steps: 25 # Denoising steps for inference/validation
+num_training_steps: 1000 # Total training steps, usually used with max_epochs
+
+num_nodes: 1 # Number of nodes for distributed training (machines), set to 1 for single machine
+gpus_per_node: 7 # Number of GPUs per node, modify according to actual setup
+
+# Datasets
+train_track_data_root: "" # Training set tracks root directory
+val_track_data_root: "" # Validation set tracks root directory
+width: 576 # Video width 576
+num_frames: 24 # Number of frames for training
+search_radius: 35 # Search radius
+loss_lambda: 8.0 # Loss weight
+
+target_vid_size: [24, 320, 576] # Target video size [frames, height, width]
+target_fps: 14 # Target frame rate
+vid_data_type: "mp4" # Video file extension
+num_workers: 8 # Number of data loading workers
+
+# Optimization settings
+optimizer: "adamw" # Optimizer type
+lr: 1.0e-5 # Learning rate
+beta1: 0.9 # AdamW beta1
+beta2: 0.999 # AdamW beta2
+batch_size: 1 # Batch size per GPU (reduce if OOM)
+accum_grad_steps: 4 # Gradient accumulation steps - increased to 4 to reduce peak memory usage
+gradient_clip: 1.0 # Gradient clipping threshold, 0 means no clipping
+gradient_clip_algorithm: "norm" # Gradient clipping algorithm
+conditioning_dropout_prob: 0.1 # Conditioning dropout probability for CFG training
+
+# Training strategy
+precision: "bf16" # Training precision ['32', 'bf16'], bf16 recommended for A100/3090/4090
+max_epochs: 1000 # Maximum number of training epochs
+log_val_video_batch_interval: 64 # Log validation video every N batches
+
+# Memory optimization settings
+use_deepspeed: true  # Whether to use DeepSpeed for memory optimization
+use_flash_attention: true # Whether to enable Flash Attention (recommended)
+use_xformers: false # Whether to use xformers (not supported here yet)
+
+# DeepSpeed specific settings (optional overrides)
+deepspeed_stage: 2  # Zero Stage 1/2/3, Stage 2 is balanced
+cpu_offload: true # Whether to offload optimizer states to CPU
+
+report_to: "tensorboard"  # Logging tool, e.g., "tensorboard" or "wandb"
+# Paths
+save_dir: "" # Model save path (ensure write permission)
+
+
+# Scheduler settings
+scheduler: "linear_warmup" # Learning rate scheduler type
+warmup_steps: 20 # Warmup steps
+
+# Model-specific settings
+vae_decode_chunk_size: 8 # VAE decoding chunk size, reduce if OOM
+gradient_accumulation_dtype: "fp32" # Use fp32 precision for gradient accumulation to improve stability
+empty_cache_after_step: true # Clear GPU cache after each step
+
+# Lora config
+lora_adapter_name: "motion_adapter" # LoRA adapter name
+only_lora_on_temporal_module: true # Apply LoRA only on temporal modules (important for video generation)
+lora_precision: "bfloat16" # LoRA precision ["fp32", "bfloat16", "fp16"]
+lora_config:
+  r: 32 # LoRA rank
+  lora_alpha: 32 # LoRA alpha parameter
+  init_lora_weights: "gaussian" # Initialization method
+  target_modules: ["to_k", "to_q", "to_v", "to_out.0"] # Modules to apply LoRA
+resume_from_checkpoint: null
+
+# Misc
+use_tf32: true # Whether to use TF32 precision acceleration (Ampere+)
+seed: 0 # Random seed
+project_name: "T4G-DAVIS-SFT" # Project name
+exp_name: "correctR35_refiner" # Experiment name
+lora_checkpoint_every_n_epochs: 2 # Save LoRA checkpoint every N epochs
+
+val_check_interval: 1.0 # Validation check interval (epoch fraction)
+check_val_every_n_epoch: 1 # Perform full validation every N epochs
+verbose: false # Whether to print verbose logs
